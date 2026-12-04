@@ -267,9 +267,9 @@ pub trait Solution {
 
     // Built-in timing methods (provided by trait)
     fn solve(&self, input: &str);
-    fn solve_timed(&self, input: &str) -> (Duration, Duration);
-    fn solve_part1_timed(&self, input: &str) -> Duration;
-    fn solve_part2_timed(&self, input: &str) -> Duration;
+    fn solve_timed(&self, input: &str) -> (Duration, Duration, Duration); // (parse, part 1, part 2)
+    fn solve_part1_timed(&self, input: &str) -> (Duration, Duration);       // (parse, part 1)
+    fn solve_part2_timed(&self, input: &str) -> (Duration, Duration);       // (parse, part 2)
 }
 ```
 
@@ -278,7 +278,7 @@ Benefits:
 - Input parsed once, used for both parts
 - Generic types for any input/output structure
 - Automatic file reading via `run_solution!` macro
-- Built-in timing with microsecond precision
+- Built-in timing with microsecond precision, with the parse time shown apart from the time of each part
 
 ### Direction Enum
 

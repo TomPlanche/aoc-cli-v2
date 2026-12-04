@@ -6,13 +6,25 @@ use std::process::Command;
 #[derive(Clone)]
 struct DayTiming {
     day: u8,
+    /// `None` when the day uses an old `utils` crate that does not report the parse time.
+    parse_micros: Option<u128>,
     part1_micros: u128,
     part2_micros: u128,
 }
 
 impl DayTiming {
-    const fn total_micros(&self) -> u128 {
-        self.part1_micros + self.part2_micros
+    fn total_micros(&self) -> u128 {
+        self.parse_micros.unwrap_or(0) + self.part1_micros + self.part2_micros
+    }
+
+    #[allow(clippy::cast_precision_loss)]
+    fn parse_ms(&self) -> Option<f64> {
+        self.parse_micros.map(|micros| micros as f64 / 1000.0)
+    }
+
+    fn parse_cell(&self) -> String {
+        self.parse_ms()
+            .map_or_else(|| "-".to_string(), |ms| format!("{ms:.3}ms"))
     }
 
     #[allow(clippy::cast_precision_loss)]
@@ -72,7 +84,8 @@ pub fn run_analytics(file_path: &str) -> Result<()> {
 
         if let Some(timing) = parse_timing(&stdout, day) {
             println!(
-                "  Part 1: {:.3}ms | Part 2: {:.3}ms | Total: {:.3}ms\n",
+                "  Parse: {} | Part 1: {:.3}ms | Part 2: {:.3}ms | Total: {:.3}ms\n",
+                timing.parse_cell(),
                 timing.part1_ms(),
                 timing.part2_ms(),
                 timing.total_ms()
@@ -96,34 +109,44 @@ pub fn run_analytics(file_path: &str) -> Result<()> {
 }
 
 fn parse_timing(output: &str, day: u8) -> Option<DayTiming> {
-    for line in output.lines() {
-        if let Some(timing_str) = line.strip_prefix("TIMING:") {
-            let parts: Vec<&str> = timing_str.split(':').collect();
-            if parts.len() == 2 {
-                let part1_micros = parts[0].parse().ok()?;
-                let part2_micros = parts[1].parse().ok()?;
-                return Some(DayTiming {
-                    day,
-                    part1_micros,
-                    part2_micros,
-                });
-            }
-        }
-    }
-    None
+    let timing_str = output
+        .lines()
+        .find_map(|line| line.strip_prefix("TIMING:"))?;
+    let values: Vec<u128> = timing_str
+        .split(':')
+        .map(str::parse)
+        .collect::<Result<_, _>>()
+        .ok()?;
+
+    // New format: `TIMING:parse:part1:part2`. Old format: `TIMING:part1:part2`.
+    let (parse_micros, part1_micros, part2_micros) = match *values.as_slice() {
+        [parse, part1, part2] => (Some(parse), part1, part2),
+        [part1, part2] => (None, part1, part2),
+        _ => return None,
+    };
+
+    Some(DayTiming {
+        day,
+        parse_micros,
+        part1_micros,
+        part2_micros,
+    })
 }
 
 fn format_table(timings: &[DayTiming]) -> String {
     use std::fmt::Write;
 
-    let mut table = String::from("| day | part 1  | part 2  | total   |\n");
-    table.push_str("| --- | ------- | ------- | ------- |\n");
+    let mut table = String::from("| day | parse   | part 1  | part 2  | total   |\n");
+    table.push_str("| --- | ------- | ------- | ------- | ------- |\n");
 
     for timing in timings {
         let _ = writeln!(
             &mut table,
-            "| {:>3} | {:>6.2}ms | {:>6.2}ms | {:>6.2}ms |",
+            "| {:>3} | {:>8} | {:>6.2}ms | {:>6.2}ms | {:>6.2}ms |",
             timing.day,
+            timing
+                .parse_ms()
+                .map_or_else(|| "-".to_string(), |ms| format!("{ms:.2}ms")),
             timing.part1_ms(),
             timing.part2_ms(),
             timing.total_ms()

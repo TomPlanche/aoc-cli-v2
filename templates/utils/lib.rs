@@ -21,52 +21,71 @@ pub trait Solution {
         println!("Part 2: {}", self.part2(&parsed));
     }
 
-    fn solve_timed(&self, input: &str) -> (std::time::Duration, std::time::Duration) {
-        use std::time::Instant;
+    fn solve_timed(
+        &self,
+        input: &str,
+    ) -> (
+        std::time::Duration,
+        std::time::Duration,
+        std::time::Duration,
+    ) {
+        let (parsed, parse_time) = timed(|| self.parse_input(input));
+        let (result1, time1) = timed(|| self.part1(&parsed));
+        let (result2, time2) = timed(|| self.part2(&parsed));
 
-        let start1 = Instant::now();
-        let parsed = self.parse_input(input);
-        let result1 = self.part1(&parsed);
-        let time1 = start1.elapsed();
+        println!("Parse: {}ms", as_ms(parse_time));
+        println!("Part 1: {} ({}ms)", result1, as_ms(time1));
+        println!("Part 2: {} ({}ms)", result2, as_ms(time2));
+        println!(
+            "TIMING:{}:{}:{}",
+            parse_time.as_micros(),
+            time1.as_micros(),
+            time2.as_micros()
+        );
 
-        let start2 = Instant::now();
-        let result2 = self.part2(&parsed);
-        let time2 = start2.elapsed();
-
-        println!("Part 1: {} ({}ms)", result1, time1.as_secs_f64() * 1000.0);
-        println!("Part 2: {} ({}ms)", result2, time2.as_secs_f64() * 1000.0);
-        println!("TIMING:{}:{}", time1.as_micros(), time2.as_micros());
-
-        (time1, time2)
+        (parse_time, time1, time2)
     }
 
-    fn solve_part1_timed(&self, input: &str) -> std::time::Duration {
-        use std::time::Instant;
+    fn solve_part1_timed(&self, input: &str) -> (std::time::Duration, std::time::Duration) {
+        let (parsed, parse_time) = timed(|| self.parse_input(input));
+        let (result, elapsed) = timed(|| self.part1(&parsed));
 
-        let start = Instant::now();
-        let parsed = self.parse_input(input);
-        let result = self.part1(&parsed);
-        let elapsed = start.elapsed();
+        println!("Parse: {}ms", as_ms(parse_time));
+        println!("Part 1: {} ({}ms)", result, as_ms(elapsed));
+        println!(
+            "TIMING_PART1:{}:{}",
+            parse_time.as_micros(),
+            elapsed.as_micros()
+        );
 
-        println!("Part 1: {} ({}ms)", result, elapsed.as_secs_f64() * 1000.0);
-        println!("TIMING_PART1:{}", elapsed.as_micros());
-
-        elapsed
+        (parse_time, elapsed)
     }
 
-    fn solve_part2_timed(&self, input: &str) -> std::time::Duration {
-        use std::time::Instant;
+    fn solve_part2_timed(&self, input: &str) -> (std::time::Duration, std::time::Duration) {
+        let (parsed, parse_time) = timed(|| self.parse_input(input));
+        let (result, elapsed) = timed(|| self.part2(&parsed));
 
-        let start = Instant::now();
-        let parsed = self.parse_input(input);
-        let result = self.part2(&parsed);
-        let elapsed = start.elapsed();
+        println!("Parse: {}ms", as_ms(parse_time));
+        println!("Part 2: {} ({}ms)", result, as_ms(elapsed));
+        println!(
+            "TIMING_PART2:{}:{}",
+            parse_time.as_micros(),
+            elapsed.as_micros()
+        );
 
-        println!("Part 2: {} ({}ms)", result, elapsed.as_secs_f64() * 1000.0);
-        println!("TIMING_PART2:{}", elapsed.as_micros());
-
-        elapsed
+        (parse_time, elapsed)
     }
+}
+
+/// Runs `f` and returns its result with the time it took.
+pub fn timed<T>(f: impl FnOnce() -> T) -> (T, std::time::Duration) {
+    let start = std::time::Instant::now();
+    let result = f();
+    (result, start.elapsed())
+}
+
+fn as_ms(duration: std::time::Duration) -> f64 {
+    duration.as_secs_f64() * 1000.0
 }
 
 #[macro_export]
