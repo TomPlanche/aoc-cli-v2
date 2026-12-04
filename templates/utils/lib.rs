@@ -33,9 +33,9 @@ pub trait Solution {
         let (result1, time1) = timed(|| self.part1(&parsed));
         let (result2, time2) = timed(|| self.part2(&parsed));
 
-        println!("Parse: {}ms", as_ms(parse_time));
-        println!("Part 1: {} ({}ms)", result1, as_ms(time1));
-        println!("Part 2: {} ({}ms)", result2, as_ms(time2));
+        println!("Parse: {parse_time:.2?}");
+        println!("Part 1: {result1} ({time1:.2?})");
+        println!("Part 2: {result2} ({time2:.2?})");
         println!(
             "TIMING:{}:{}:{}",
             parse_time.as_micros(),
@@ -50,8 +50,8 @@ pub trait Solution {
         let (parsed, parse_time) = timed(|| self.parse_input(input));
         let (result, elapsed) = timed(|| self.part1(&parsed));
 
-        println!("Parse: {}ms", as_ms(parse_time));
-        println!("Part 1: {} ({}ms)", result, as_ms(elapsed));
+        println!("Parse: {parse_time:.2?}");
+        println!("Part 1: {result} ({elapsed:.2?})");
         println!(
             "TIMING_PART1:{}:{}",
             parse_time.as_micros(),
@@ -65,8 +65,8 @@ pub trait Solution {
         let (parsed, parse_time) = timed(|| self.parse_input(input));
         let (result, elapsed) = timed(|| self.part2(&parsed));
 
-        println!("Parse: {}ms", as_ms(parse_time));
-        println!("Part 2: {} ({}ms)", result, as_ms(elapsed));
+        println!("Parse: {parse_time:.2?}");
+        println!("Part 2: {result} ({elapsed:.2?})");
         println!(
             "TIMING_PART2:{}:{}",
             parse_time.as_micros(),
@@ -82,10 +82,6 @@ pub fn timed<T>(f: impl FnOnce() -> T) -> (T, std::time::Duration) {
     let start = std::time::Instant::now();
     let result = f();
     (result, start.elapsed())
-}
-
-fn as_ms(duration: std::time::Duration) -> f64 {
-    duration.as_secs_f64() * 1000.0
 }
 
 #[macro_export]
