@@ -14,13 +14,11 @@ impl Solution for Day{DAY} {
     }
 
     fn part1(&self, _data: &Self::Input) -> Self::Output {
-        // TODO: Implement part 1
-        0
+        unimplemented!()
     }
 
     fn part2(&self, _data: &Self::Input) -> Self::Output {
-        // TODO: Implement part 2
-        0
+        unimplemented!()
     }
 }
 
